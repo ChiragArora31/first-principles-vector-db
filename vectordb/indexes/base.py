@@ -1,4 +1,6 @@
-# Abstract base for all index implementations (strategy pattern).
+# base index interface — strategy pattern
+# every index must implement build(), add(), search()
+# the VectorDB facade picks an index by name and delegates all operations to it
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
@@ -32,10 +34,7 @@ class BaseIndex(ABC):
     @property
     def store(self) -> VectorStore:
         if self._store is None:
-            raise RuntimeError(
-                "Index is not bound to a VectorStore. "
-                "Call set_store() or use VectorDB."
-            )
+            raise RuntimeError("Index not bound to a VectorStore. Call set_store() or use VectorDB.")
         return self._store
 
     @abstractmethod
@@ -52,5 +51,5 @@ class BaseIndex(ABC):
 
     def __repr__(self) -> str:
         name = self.__class__.__name__
-        count = len(self.store) if self._store else 0
-        return f"{name}(metric={self.metric!r}, vectors={count})"
+        n = len(self.store) if self._store else 0
+        return f"{name}(metric={self.metric!r}, vectors={n})"
